@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: checkin-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: checkin
+      POSTGRES_USER: checkin
+      POSTGRES_PASSWORD: checkin
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: checkin-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env.example
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: checkin-frontend
+    restart: unless-stopped
+    env_file:
+      - ./frontend/.env.example
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
